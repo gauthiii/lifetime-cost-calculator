@@ -13,7 +13,10 @@ const MODEL = process.env.ANTHROPIC_MODEL || "claude-3-5-haiku-latest";
 
 app.use(cors());
 app.use(express.json({ limit: "1mb" }));
-app.use(express.static("public"));
+
+// Serve static files. In production we serve Vite's build output (`dist`).
+const staticDir = process.env.NODE_ENV === "production" ? "dist" : "public";
+app.use(express.static(staticDir));
 
 const anthropic = process.env.ANTHROPIC_API_KEY
   ? new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
@@ -441,7 +444,7 @@ app.post("/calculate", async (req, res) => {
 });
 
 const server = app.listen(PORT, () => {
-  console.log(`Server running at http://localhost:${PORT}`);
+  console.log(`Server running at http://localhost:${PORT} (serving: ${staticDir})`);
   console.log("Security note: rotate any API keys that were shared outside your local machine.");
 });
 
